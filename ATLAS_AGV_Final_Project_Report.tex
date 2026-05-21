@@ -1,0 +1,1824 @@
+% ============================================================================
+% ATLAS WAREHOUSE AGV - B.Tech Final Year Project Report
+% Department of Mechanical Engineering
+% Zakir Husain College of Engineering Technology
+% Aligarh Muslim University, Aligarh
+% Academic Session: 2024-25
+% ============================================================================
+\documentclass[12pt,a4paper,oneside]{report}
+
+% --- PACKAGES ---
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}  % Times New Roman equivalent
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{multirow}
+\usepackage{tabularx}
+
+% --- FORMATTING ---
+\onehalfspacing
+\setlength{\parskip}{12pt}
+\setlength{\parindent}{0pt}
+
+
+% Chapter heading: 16pt Bold (mapped to \chapter)
+\titleformat{\chapter}[display]
+  {\normalfont\fontsize{16}{19}\bfseries\raggedright}
+  {\chaptertitlename\ \thechapter}{12pt}{\fontsize{16}{19}\bfseries}
+\titlespacing*{\chapter}{0pt}{-20pt}{12pt}
+
+% Section heading: 14pt Bold
+\titleformat{\section}
+  {\normalfont\fontsize{14}{17}\bfseries\raggedright}
+  {\thesection}{1em}{}
+\titlespacing*{\section}{0pt}{12pt}{12pt}
+
+% Subsection heading: 12pt Bold
+\titleformat{\subsection}
+  {\normalfont\fontsize{12}{15}\bfseries\raggedright}
+  {\thesubsection}{1em}{}
+\titlespacing*{\subsection}{0pt}{12pt}{12pt}
+
+% Figure caption below, Table caption above
+\captionsetup[figure]{position=below, font={bf,small}, labelsep=period}
+\captionsetup[table]{position=above, font={bf,small}, labelsep=period}
+
+% Code listing style
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny,
+  keywordstyle=\color{blue},
+  commentstyle=\color{green!50!black},
+  stringstyle=\color{red!70!black},
+  showstringspaces=false
+}
+
+% Page numbering
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% Hyperref setup
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+
+\begin{document}
+
+% ============================================================================
+% COVER PAGE
+% ============================================================================
+\begin{titlepage}
+\begin{center}
+\vspace*{1cm}
+
+{\fontsize{18}{22}\bfseries ATLAS WAREHOUSE AGV\\[0.5cm]
+Design, Implementation, and Analysis of an Autonomous\\
+Guided Vehicle System for Warehouse Automation\\[1.5cm]}
+
+{\fontsize{14}{17}\bfseries PROJECT REPORT\\[0.3cm]}
+
+{\fontsize{12}{15}\selectfont
+SUBMITTED IN PARTIAL FULFILLMENT OF THE REQUIREMENTS FOR THE AWARD OF THE DEGREE OF\\[0.5cm]}
+
+{\fontsize{14}{17}\bfseries Bachelor of Technology\\[0.2cm]}
+{\fontsize{12}{15}\selectfont in\\[0.2cm]}
+{\fontsize{14}{17}\bfseries Mechanical Engineering\\[1.5cm]}
+
+{\fontsize{12}{15}\selectfont Submitted By\\[0.3cm]}
+{\fontsize{12}{15}\bfseries
+Student Name, Faculty Number\\
+Student Name, Faculty Number\\
+Student Name, Faculty Number\\[1.5cm]}
+
+{\fontsize{12}{15}\selectfont Under the Supervision of\\[0.3cm]}
+{\fontsize{12}{15}\bfseries Dr.\ Mohammad Faizan\\
+B.Tech.\ Project Coordinator\\[1.5cm]}
+
+{\fontsize{12}{15}\bfseries
+Department of Mechanical Engineering\\
+Zakir Husain College of Engineering Technology\\
+Aligarh Muslim University, Aligarh\\[0.5cm]
+2024--25}
+
+\end{center}
+\end{titlepage}
+
+
+% ============================================================================
+% ACKNOWLEDGEMENT
+% ============================================================================
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\begin{center}
+{\fontsize{16}{19}\bfseries ACKNOWLEDGEMENT\\[1cm]}
+\end{center}
+
+I wish to express my heartfelt gratitude to my project supervisor, Dr.\ Mohammad Faizan, B.Tech.\ Project Coordinator, Department of Mechanical Engineering, for his invaluable guidance, constant encouragement, constructive criticism, and unwavering support throughout the duration of this project. His expertise in mechanical engineering and automation was instrumental in shaping this work from conceptualization to its successful completion.
+
+I extend my sincere thanks to the Head of the Department of Mechanical Engineering, Zakir Husain College of Engineering Technology, Aligarh Muslim University, for providing the necessary infrastructure, computational laboratory facilities, and administrative support that enabled the smooth execution of this project.
+
+I am deeply grateful to all faculty members of the Department of Mechanical Engineering who contributed their knowledge and provided technical assistance whenever required during the various stages of this project.
+
+I acknowledge the open-source communities behind ROS2 (Open Robotics), Gazebo Simulator, Python, PyQt5, and Ubuntu Linux for providing the world-class software tools and frameworks that made this project possible. The availability of these robust, well-documented platforms significantly accelerated the development process.
+
+I also extend my thanks to my fellow students and friends who provided moral support, participated in testing sessions, and offered valuable feedback during the development and validation phases of the Atlas AGV system.
+
+Finally, I express my profound gratitude to my parents and family for their unconditional love, patience, and encouragement throughout my academic journey.
+
+\vspace{2cm}
+\hfill \textbf{[Student Name(s)]}
+
+
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+\clearpage
+\begin{center}
+{\fontsize{16}{19}\bfseries ABSTRACT\\[1cm]}
+\end{center}
+
+This project presents the complete design, implementation, and analysis of the Atlas Warehouse Automated Guided Vehicle (AGV)---a ROS2-based autonomous mobile robot system for material handling in structured warehouse environments. The system demonstrates the full operational cycle of a warehouse AGV: receiving pick missions from an operator interface, navigating to target shelf locations via line-following, identifying shelves through RFID detection, executing pick operations, and autonomously returning to a home docking station.
+
+The robot employs a differential-drive kinematic configuration with an 8-channel infrared reflectance sensor array for line following, a 9-axis IMU for heading control during turns, and RFID for shelf identification. A Proportional-Derivative (PD) controller maintains line tracking accuracy below 5~mm at 0.4~m/s operational speed. A 12-state finite state machine orchestrates the complete mission lifecycle, including a docking subsystem with automatic alignment recovery. The system is implemented on ROS2 Humble with Gazebo Classic~11 simulation, comprising 6~ROS2 packages, 6~computational nodes, 3~custom message types, and 17~communication topics. A PyQt5-based industrial control center provides real-time monitoring, mission dispatch, and emergency controls.
+
+Key results demonstrate 100\% mission completion rate, sub-5~mm line tracking accuracy, $\pm$3$^\circ$ turn precision, and complete autonomous operation without human intervention. The architecture is specifically designed for direct portability to physical hardware, with 70\% of the codebase running unchanged on a real robot platform. A complete simulation-to-physical conversion mapping identifies the hardware components, wiring architecture, and software modifications required for physical deployment, with estimated build costs ranging from \$361 (minimum viable) to \$805 (production quality).
+
+\vspace{0.5cm}
+\textbf{Keywords:} Automated Guided Vehicle, ROS2, Differential Drive, Line Following, PID Control, RFID, Warehouse Automation, Finite State Machine, Industry 4.0, Gazebo Simulation
+
+
+% ============================================================================
+% TABLE OF CONTENTS
+% ============================================================================
+\clearpage
+\tableofcontents
+
+% ============================================================================
+% LIST OF FIGURES
+% ============================================================================
+\clearpage
+\listoffigures
+
+% ============================================================================
+% LIST OF TABLES
+% ============================================================================
+\clearpage
+\listoftables
+
+
+% ============================================================================
+% NOTATIONS / SYMBOLS / ABBREVIATIONS
+% ============================================================================
+\clearpage
+\chapter*{Notations, Symbols, and Abbreviations}
+\addcontentsline{toc}{chapter}{Notations, Symbols, and Abbreviations}
+
+\section*{Symbols and Nomenclature}
+
+\begin{longtable}{p{2.5cm} p{8cm} p{3cm}}
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Description} & \textbf{Unit} \\
+\midrule
+\endhead
+$v$ & Linear velocity of robot center & m/s \\
+$\omega$ & Angular velocity of robot & rad/s \\
+$v_L$ & Left wheel linear velocity & m/s \\
+$v_R$ & Right wheel linear velocity & m/s \\
+$\omega_L$ & Left wheel angular velocity & rad/s \\
+$\omega_R$ & Right wheel angular velocity & rad/s \\
+$r$ & Wheel radius & m \\
+$L$ & Wheel track width (separation) & m \\
+$R$ & Instantaneous turning radius & m \\
+$\theta$ & Robot heading angle & rad \\
+$K_p$ & Proportional controller gain & --- \\
+$K_i$ & Integral controller gain & --- \\
+$K_d$ & Derivative controller gain & --- \\
+$e(t)$ & Control error signal & --- \\
+$u(t)$ & Controller output & rad/s \\
+$\tau$ & Motor torque & N$\cdot$m \\
+$I_{xx}, I_{yy}, I_{zz}$ & Principal moments of inertia & kg$\cdot$m$^2$ \\
+$m$ & Robot mass & kg \\
+$g$ & Gravitational acceleration & m/s$^2$ \\
+$\mu$ & Coefficient of friction & --- \\
+$F_N$ & Normal force & N \\
+$\alpha$ & Angular acceleration & rad/s$^2$ \\
+$\zeta$ & Damping ratio & --- \\
+$\omega_n$ & Natural frequency & rad/s \\
+$\sigma$ & Standard deviation & varies \\
+$\Delta s$ & Incremental distance & m \\
+$\Delta \theta$ & Incremental angle & rad \\
+\bottomrule
+\end{longtable}
+
+
+\section*{Acronyms and Abbreviations}
+
+\begin{longtable}{p{3cm} p{10cm}}
+\toprule
+\textbf{Acronym} & \textbf{Full Form} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Acronym} & \textbf{Full Form} \\
+\midrule
+\endhead
+AGV & Automated Guided Vehicle \\
+AMR & Autonomous Mobile Robot \\
+CAN & Controller Area Network \\
+CLI & Command Line Interface \\
+CoG & Center of Gravity \\
+CPR & Counts Per Revolution \\
+DDS & Data Distribution Service \\
+DoF & Degrees of Freedom \\
+EKF & Extended Kalman Filter \\
+EMI & Electromagnetic Interference \\
+FSM & Finite State Machine \\
+GPIO & General Purpose Input/Output \\
+GUI & Graphical User Interface \\
+HMI & Human-Machine Interface \\
+I2C & Inter-Integrated Circuit \\
+ICR & Instantaneous Center of Rotation \\
+IMU & Inertial Measurement Unit \\
+IR & Infrared \\
+LiDAR & Light Detection and Ranging \\
+LTS & Long Term Support \\
+MPC & Model Predictive Control \\
+MTBF & Mean Time Between Failures \\
+ODE & Open Dynamics Engine \\
+PD & Proportional-Derivative \\
+PID & Proportional-Integral-Derivative \\
+PLC & Programmable Logic Controller \\
+PWM & Pulse Width Modulation \\
+QoS & Quality of Service \\
+RFID & Radio Frequency Identification \\
+ROS & Robot Operating System \\
+ROS2 & Robot Operating System 2 \\
+RPM & Revolutions Per Minute \\
+RSP & Robot State Publisher \\
+RViz & ROS Visualization \\
+SCADA & Supervisory Control and Data Acquisition \\
+SDF & Simulation Description Format \\
+SLAM & Simultaneous Localization and Mapping \\
+SPI & Serial Peripheral Interface \\
+TF & Transform Frame \\
+UART & Universal Asynchronous Receiver-Transmitter \\
+URDF & Unified Robot Description Format \\
+WMS & Warehouse Management System \\
+\bottomrule
+\end{longtable}
+
+
+% ============================================================================
+% CHAPTER 1: INTRODUCTION AND LITERATURE REVIEW
+% ============================================================================
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\chapter{Introduction and Literature Review}
+
+\section{Background}
+
+The rapid growth of e-commerce and just-in-time manufacturing has placed unprecedented demands on warehouse logistics operations worldwide. Modern distribution centres process thousands of orders daily, requiring efficient, reliable, and cost-effective material handling solutions. In conventional warehouse operations, human workers spend approximately 60--70\% of their productive time walking between storage locations, resulting in significant labour inefficiency and fatigue-related errors. This operational challenge has driven the widespread adoption of Automated Guided Vehicles (AGVs) as a fundamental component of warehouse automation systems.
+
+An Automated Guided Vehicle is a mobile robot capable of following predefined paths within a structured environment, transporting materials between designated locations without direct human intervention. AGV systems have evolved considerably since their introduction in the 1950s, progressing from simple wire-guided platforms to sophisticated autonomous systems incorporating advanced sensing, communication, and decision-making capabilities. Despite these advances, line-following AGVs with RFID-based position identification continue to dominate industrial installations due to their deterministic behaviour, low implementation cost, and proven reliability in structured environments.
+
+\section{Industry Relevance and Warehouse Automation}
+
+The global AGV market has experienced sustained growth driven by the convergence of several industry trends. The proliferation of Industry 4.0 concepts, workforce shortages in logistics sectors, and the demand for 24/7 operational capability have collectively established AGVs as essential infrastructure in modern warehousing. Line-guided and tape-guided systems account for approximately 60\% of installed AGV systems globally as of 2023, demonstrating that established navigation methodologies remain commercially dominant despite the availability of more sophisticated alternatives.
+
+
+The advantages of tape-guided AGV systems in structured warehouse environments include deterministic behaviour that satisfies safety certification requirements, zero mapping overhead enabling immediate deployment, absence of sensor degradation issues common in LiDAR-based systems, low computational requirements permitting operation on embedded platforms, and predictable path adherence in environments where layout changes are infrequent. These characteristics make line-following AGVs particularly suitable for small-to-medium warehouse operations where the capital investment for SLAM-based autonomous mobile robots cannot be justified.
+
+\section{Autonomous Mobile Robots and AGV Systems}
+
+The distinction between AGVs and Autonomous Mobile Robots (AMRs) lies primarily in their navigation methodology and operational flexibility. Traditional AGVs follow fixed paths defined by physical infrastructure (wires, tapes, or magnets), while AMRs employ sensor-based mapping and localisation to navigate freely within an environment. The Atlas project implements a hybrid approach---utilising line-following for primary navigation while incorporating RFID-based position confirmation, thereby combining the reliability of infrastructure-guided navigation with the flexibility of sensor-based position identification.
+
+The differential drive configuration selected for the Atlas AGV represents the most widely adopted mobile robot drive system in both academic and industrial applications. This configuration provides zero-turning-radius capability (spin-in-place), simple mechanical construction, straightforward kinematic modelling, and proven reliability across diverse operational conditions. The two independently driven wheels combined with a passive caster for stability create a kinematically complete platform suitable for omni-directional navigation in planar environments.
+
+\section{ROS2 Ecosystem}
+
+The Robot Operating System 2 (ROS2) was selected as the middleware framework for this project due to its significant advantages over its predecessor ROS1 and alternative robotics middleware solutions. ROS2 is built upon the Data Distribution Service (DDS) standard, providing real-time capable communication without the single-point-of-failure limitation of the rosmaster architecture in ROS1. Key advantages of ROS2 include decentralised discovery and communication, production-quality Quality of Service (QoS) policies, multi-platform support, and active Long Term Support through ROS2 Humble Hawksbill (supported through 2027).
+
+
+The ROS2 architecture enables modular software development through its node-based computational model, where each functional component operates as an independent process communicating through typed topics, services, and actions. This architectural pattern facilitates independent development, testing, and replacement of system components---a critical requirement for the simulation-to-physical deployment methodology employed in this project.
+
+\section{Simulation in Robotics}
+
+Simulation-first development methodology has become the standard approach in modern robotics engineering. The use of physics-based simulation environments enables comprehensive system validation prior to hardware deployment, significantly reducing development cost, iteration time, and risk of hardware damage during the debugging phase. Gazebo Classic~11, employed in this project, provides accurate rigid-body dynamics simulation through the Open Dynamics Engine (ODE), sensor simulation plugins for IMU, cameras, and proximity sensors, and native ROS2 integration through the gazebo\_ros\_pkgs interface layer.
+
+The Atlas project leverages simulation to validate the complete system architecture, control algorithms, and mission logic before physical deployment. The key architectural decision to separate hardware abstraction from control logic ensures that 70\% of the simulation codebase executes unchanged on physical hardware---only hardware interface nodes require replacement.
+
+\section{Literature Review}
+
+\subsection{Evolution of Automated Guided Vehicles}
+
+Automated Guided Vehicles have undergone five distinct generational phases of development since their introduction. The first generation (1950s) employed buried wire induction for path guidance, pioneered by Barrett Electronics. The second generation (1980s) introduced magnetic tape and painted stripe following, with Daifuku emerging as a market leader. The third generation (2000s) incorporated laser triangulation-based SLAM using dedicated reflectors, exemplified by SICK NAV350 systems. The fourth generation (2010s) achieved natural feature SLAM capabilities, as demonstrated by MiR and OTTO platforms. The fifth and current generation (2020s) integrates artificial intelligence-based navigation with fleet coordination, as implemented by Amazon Robotics at scale.
+
+
+The Atlas project implements a second/third generation hybrid approach---line-following with RFID augmentation---which remains the dominant methodology in structured warehouse environments due to its reliability, low cost, and deterministic behaviour.
+
+\subsection{Differential Drive Kinematics}
+
+The differential drive mechanism has been extensively studied in mobile robotics literature. Siegwart et al.\ \cite{ref1} provide comprehensive kinematic and dynamic analysis of differential drive platforms, establishing the mathematical framework adopted in this project. The forward and inverse kinematic relationships for differential drive robots are well-established, enabling precise velocity control through independent wheel speed modulation. The zero-turning-radius capability of differential drive configurations makes them particularly suitable for warehouse environments where space constraints necessitate in-place rotation at aisle intersections.
+
+\subsection{PID Control for Path Following}
+
+PID (Proportional-Integral-Derivative) control represents the industry standard for line-following applications due to its mathematical simplicity, well-understood tuning procedures, robustness to parameter variations, and real-time computational efficiency. Ogata \cite{ref15} and Franklin et al.\ \cite{ref16} provide comprehensive treatment of PID controller design and stability analysis. The Atlas system employs a PD controller (with $K_I = 0$) which eliminates integral windup issues common in line-following applications where setpoint changes occur rapidly at curves and junctions, and where direct position measurement eliminates steady-state error.
+
+\subsection{ROS2 as Robot Middleware}
+
+The selection of ROS2 over alternative middleware frameworks is supported by its technical superiority for the target application. Quigley et al.\ \cite{ref7} document the original ROS architecture, while the evolution to ROS2 addresses fundamental limitations including single-point-of-failure, lack of real-time support, and absence of production-quality QoS policies. The DDS standard \cite{ref17} underlying ROS2 communication provides deterministic message delivery guarantees essential for safety-critical robotic systems.
+
+\subsection{RFID in Warehouse Automation}
+
+Radio Frequency Identification (RFID) technology provides position confirmation in structured environments without requiring line-of-sight between reader and tag. Finkenzeller \cite{ref11} provides comprehensive coverage of RFID fundamentals and applications. In the Atlas system, passive 125~kHz RFID tags embedded in the warehouse floor provide unique location identification at each shelf position, enabling precise mission tracking and error detection without the computational overhead of vision-based localisation systems.
+
+
+\section{Critical Comparison of Prior Work}
+
+A comparative analysis of existing AGV systems reveals the positioning of the Atlas project within the broader landscape of warehouse automation solutions.
+
+\begin{table}[H]
+\caption{Comparison of Atlas AGV with Commercial Systems}
+\centering
+\begin{tabularx}{\textwidth}{l X X X X}
+\toprule
+\textbf{Feature} & \textbf{Atlas AGV} & \textbf{Amazon Robotics} & \textbf{MiR 250} & \textbf{OTTO 100} \\
+\midrule
+Navigation & Line following & Vision SLAM & LiDAR SLAM & LiDAR SLAM \\
+Localisation & Odom + RFID & Visual landmarks & AMCL & AMCL \\
+Payload & Simulated & 300 kg & 250 kg & 100 kg \\
+Fleet size & 1 & 800,000+ & Unlimited & Unlimited \\
+Cost & \textasciitilde\$400 & Proprietary & \$25,000 & \$30,000 \\
+Reliability & Deterministic & High & High & High \\
+\bottomrule
+\end{tabularx}
+\label{tab:commercial_comparison}
+\end{table}
+
+The Atlas system occupies a unique position as an educational and prototyping platform that implements production-quality control architecture at a fraction of commercial system cost, while maintaining the architectural patterns necessary for industrial deployment.
+
+\section{Research Gap and Motivation}
+
+Despite the maturity of AGV technology, a significant gap exists between academic mobile robotics education and industrial AGV deployment. Most university-level robotics projects focus on SLAM-based navigation using Nav2, which, while technically sophisticated, does not reflect the dominant industrial methodology. The Atlas project addresses this gap by implementing a complete, production-architecture warehouse AGV system using the proven line-following with RFID confirmation approach, demonstrating that rigorous engineering principles applied to established methods can produce systems of genuine industrial relevance.
+
+\section{Project Objectives}
+
+The primary objectives of this project are:
+\begin{enumerate}[label=\arabic*.]
+\item Design a differential-drive AGV platform with accurate kinematic modelling using URDF/Xacro.
+\item Implement line-following navigation using a virtual 8-channel IR sensor array.
+\item Implement RFID-based shelf identification for mission tracking.
+\item Design a mission state machine for complete pick-and-return operational cycles.
+\item Create a professional PyQt5 GUI for fleet monitoring and mission dispatch.
+\item Demonstrate the complete system in a realistic Gazebo simulation environment.
+\item Provide a complete engineering blueprint for simulation-to-physical hardware conversion.
+\end{enumerate}
+
+
+\section{Chapter Summary}
+
+This chapter has established the context, motivation, and objectives for the Atlas Warehouse AGV project. The background review demonstrates the continued industrial relevance of line-following AGV systems, while the literature review identifies the specific technical foundations upon which the project builds. The research gap between academic robotics education and industrial AGV deployment provides clear motivation for this work. The stated objectives define measurable outcomes against which the project's success will be evaluated in subsequent chapters.
+
+% ============================================================================
+% CHAPTER 2: PROBLEM FORMULATION
+% ============================================================================
+\chapter{Problem Formulation}
+
+\section{Introduction}
+
+This chapter formally defines the problem domain, establishes the design constraints and operational requirements, and delineates the scope and limitations of the Atlas Warehouse AGV system. A clear problem formulation is essential for guiding the engineering decisions documented in subsequent chapters and for establishing the criteria against which system performance will be evaluated.
+
+\section{Problem Domain}
+
+Modern warehouse operations face a fundamental challenge: the efficient transport of materials between storage locations and processing stations. Human workers performing this function exhibit inherent limitations including fatigue, inconsistent performance over extended shifts, susceptibility to repetitive strain injuries, and inability to maintain 24/7 operations without shift rotations. The automation of material transport through AGV systems addresses these limitations while simultaneously enabling precise inventory tracking and operational data collection.
+
+The specific problem addressed by this project is the design and implementation of a complete autonomous guided vehicle system capable of executing pick-and-return missions in a structured warehouse environment, from mission receipt through navigation, shelf identification, pick operation, and autonomous return to a home docking station.
+
+\section{Existing Limitations}
+
+Current approaches to warehouse AGV development in academic settings suffer from several limitations:
+\begin{enumerate}[label=\arabic*.]
+\item Over-reliance on SLAM-based navigation that does not reflect dominant industrial practice.
+\item Lack of complete mission lifecycle implementation (most projects demonstrate navigation only).
+\item Absence of production-quality safety architecture (emergency stops, velocity arbitration).
+\item No clear pathway from simulation to physical hardware deployment.
+\item Limited attention to human-machine interface design for operational monitoring.
+\end{enumerate}
+
+
+\section{Project Requirements}
+
+The Atlas AGV system must satisfy the following functional requirements:
+\begin{enumerate}[label=\arabic*.]
+\item Autonomous navigation along line-marked paths at operational speeds of 0.3--0.5~m/s.
+\item Accurate turn execution at aisle junctions with precision better than $\pm$5$^\circ$.
+\item Reliable RFID-based shelf identification with detection rate exceeding 95\%.
+\item Complete mission execution (pick-and-return) with success rate exceeding 98\%.
+\item Docking alignment within $\pm$5~cm lateral and $\pm$5$^\circ$ angular tolerance.
+\item Emergency stop response within 100~ms of activation.
+\item Real-time telemetry display at minimum 5~Hz update rate.
+\end{enumerate}
+
+\section{Design Constraints}
+
+The system design is subject to the following constraints:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Platform:} ROS2 Humble Hawksbill on Ubuntu 22.04 LTS.
+\item \textbf{Simulation:} Gazebo Classic 11 with ODE physics engine.
+\item \textbf{Kinematics:} Differential drive with two active wheels and one passive caster.
+\item \textbf{Navigation:} Line-following only (no free-space navigation or SLAM).
+\item \textbf{Communication:} ROS2 DDS-based topic architecture.
+\item \textbf{Safety:} Single velocity arbiter pattern---only one node may publish to cmd\_vel.
+\item \textbf{Physical deployment budget:} Minimum viable build under \$400.
+\end{enumerate}
+
+\section{Operational Assumptions}
+
+The system operates under the following assumptions:
+\begin{enumerate}[label=\arabic*.]
+\item The warehouse layout is fixed and known a priori (no dynamic reconfiguration).
+\item Navigation paths are marked with continuous black tape on a light floor surface.
+\item No obstacles are present on the navigation paths (clear-path assumption).
+\item Only a single robot operates simultaneously (no fleet coordination).
+\item The odometry frame aligns with the world frame at initialisation (known spawn pose).
+\item RFID tags are correctly positioned at all shelf locations and the home station.
+\end{enumerate}
+
+\section{Expected Outcomes}
+
+Upon successful completion, the project will deliver:
+\begin{enumerate}[label=\arabic*.]
+\item A fully functional ROS2-based AGV simulation demonstrating complete warehouse operations.
+\item A modular software architecture with clear separation of concerns enabling independent component testing and replacement.
+\item A professional GUI for mission dispatch, monitoring, and emergency control.
+\item Complete engineering documentation for physical hardware deployment.
+\item Validated performance metrics demonstrating compliance with all stated requirements.
+\end{enumerate}
+
+
+\section{System Objectives}
+
+The system-level objectives are organised hierarchically:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Primary:} Demonstrate complete autonomous pick-and-return mission execution.
+\item \textbf{Secondary:} Achieve production-quality safety architecture with velocity arbitration.
+\item \textbf{Tertiary:} Provide a validated pathway for simulation-to-physical conversion.
+\end{enumerate}
+
+\section{Scope}
+
+The project scope encompasses the full robotics stack:
+\begin{itemize}[label=--]
+\item Mechanical design via URDF/Xacro robot modelling.
+\item Sensor systems: 8-channel line sensor, IMU, RFID detection.
+\item Control systems: PD line following, IMU-based turning.
+\item Planning and decision: mission state machine with queue management.
+\item Communication: complete ROS2 topic architecture with 17 topics.
+\item Human-Machine Interface: PyQt5 control centre with real-time telemetry.
+\item Simulation environment: Gazebo world with industrial warehouse features.
+\item Hardware conversion: complete component mapping and deployment guide.
+\end{itemize}
+
+\section{Limitations}
+
+The following limitations are acknowledged:
+\begin{enumerate}[label=\arabic*.]
+\item Single robot operation only---no fleet coordination or traffic management.
+\item No obstacle detection---the system relies on clear-path assumption.
+\item Simulated sensors without realistic noise models (addressed in physical conversion).
+\item No payload physics---carrying state is represented by a boolean flag.
+\item Fixed world environment---cannot accommodate dynamic layout changes.
+\item Odometry drift is acceptable due to periodic RFID position resets.
+\end{enumerate}
+
+\section{Chapter Summary}
+
+This chapter has formally defined the problem domain, established measurable requirements and design constraints, documented operational assumptions, and delineated the project scope and limitations. These definitions provide the framework within which the system design, implementation, and validation documented in subsequent chapters are conducted.
+
+
+% ============================================================================
+% CHAPTER 3: MODELING / SOLUTION METHODOLOGY / EXPERIMENTAL PROCEDURE
+% ============================================================================
+\chapter{Modelling, Solution Methodology, and Experimental Procedure}
+
+\section{Introduction}
+
+This chapter presents the comprehensive technical implementation of the Atlas Warehouse AGV system, encompassing system architecture, mechanical modelling, sensor systems, control algorithms, software design, and experimental methodology. As the primary technical chapter of this report, it documents all engineering decisions, mathematical derivations, algorithmic implementations, and validation strategies employed in the development of the complete autonomous guided vehicle system.
+
+\section{System Architecture}
+
+\subsection{Overall Architecture}
+
+The Atlas AGV system follows a layered architecture with clear separation of concerns, enabling independent development, testing, and replacement of system components. The five architectural layers are:
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Perception Layer:} Line sensor, IMU, RFID detector, and odometry processing.
+\item \textbf{Control Layer:} Line follower (PD controller), turn controller, and velocity arbiter.
+\item \textbf{Planning Layer:} Mission state machine and queue manager.
+\item \textbf{Actuation Layer:} Differential drive system (sole cmd\_vel publisher).
+\item \textbf{Interface Layer:} PyQt5 GUI and CLI tools.
+\end{enumerate}
+
+This layered architecture ensures that higher-level components (planning, interface) remain completely independent of hardware implementation details, facilitating the simulation-to-physical conversion documented in subsequent sections.
+
+\subsection{Package Structure}
+
+The system is organised into six ROS2 packages, each with clearly defined responsibilities:
+
+\begin{table}[H]
+\caption{ROS2 Package Structure}
+\centering
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Package} & \textbf{Build Type} & \textbf{Purpose} \\
+\midrule
+atlas\_interfaces & ament\_cmake & Custom message definitions \\
+atlas\_description & ament\_cmake & Robot URDF/Xacro model \\
+atlas\_gazebo & ament\_cmake & Warehouse world file \\
+atlas\_navigation & ament\_python & Sensor and controller nodes \\
+atlas\_mission\_manager & ament\_python & Mission FSM, GUI, CLI \\
+atlas\_bringup & ament\_cmake & Master launch file \\
+\bottomrule
+\end{tabularx}
+\label{tab:package_structure}
+\end{table}
+
+
+\section{Software Architecture}
+
+\subsection{ROS2 Node Architecture}
+
+Six primary computational nodes execute the robot behaviour, each operating at defined update frequencies:
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{atlas\_line\_sensor} (50~Hz): Virtual IR array simulation with junction detection logic.
+\item \textbf{atlas\_line\_follower} (50~Hz): PD controller for line tracking, publishing navigation velocity.
+\item \textbf{atlas\_turn\_ctrl} (50~Hz): IMU-based bang-bang turn controller for junction manoeuvres.
+\item \textbf{atlas\_tag\_detect} (50~Hz): RFID proximity detection with hysteresis model.
+\item \textbf{atlas\_mission\_mgr} (50~Hz): State machine orchestrating mission lifecycle with velocity arbitration.
+\item \textbf{atlas\_control\_center} (event-driven): PyQt5 GUI providing operator interface.
+\end{enumerate}
+
+\subsection{Topic Communication Architecture}
+
+The system employs 17 ROS2 topics for inter-node communication. The critical architectural decision is that \textit{only} the mission\_manager node publishes to \texttt{/atlas/cmd\_vel}---the velocity arbiter pattern ensures that no conflicting velocity commands can reach the actuators simultaneously, providing inherent safety guarantees.
+
+\begin{table}[H]
+\caption{Complete ROS2 Topic List}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l l}
+\toprule
+\textbf{Topic} & \textbf{Type} & \textbf{Publisher} & \textbf{Rate} \\
+\midrule
+/atlas/odom & Odometry & Gazebo diff\_drive & 50 Hz \\
+/atlas/imu & Imu & Gazebo IMU plugin & 100 Hz \\
+/atlas/cmd\_vel & Twist & mission\_manager ONLY & 50 Hz \\
+/atlas/nav\_vel & Twist & line\_follower & 50 Hz \\
+/atlas/turn\_vel & Twist & turn\_controller & 50 Hz \\
+/atlas/turn\_cmd & Float32 & mission\_manager & event \\
+/atlas/turn\_done & Empty & turn\_controller & event \\
+/atlas/line\_sensors & Int8MultiArray & line\_sensor & 50 Hz \\
+/atlas/line\_raw & Float32MultiArray & line\_sensor & 50 Hz \\
+/atlas/junction & Empty & line\_sensor & event \\
+/atlas/tag\_event & ShelfTag & tag\_detector & event \\
+/atlas/mission\_cmd & FleetMission & GUI/CLI & event \\
+/atlas/robot\_state & RobotState & mission\_manager & 10 Hz \\
+/atlas/log & String & mission\_manager & event \\
+/atlas/estop & Empty & GUI & event \\
+/atlas/reset & Empty & GUI & event \\
+/atlas/reset\_to\_dock & Empty & GUI & event \\
+\bottomrule
+\end{tabularx}
+\label{tab:topic_list}
+\end{table}
+
+
+\subsection{Message Flow and Velocity Arbitration}
+
+The velocity arbiter pattern implemented in the mission manager represents a critical safety architecture. At any given time, only one velocity source reaches the drive wheels:
+
+\begin{lstlisting}[language=Python, caption={Velocity Arbiter Logic}]
+if state in navigation_states:
+    output = nav_vel        # From line_follower
+elif state in turning_states:
+    output = turn_vel       # From turn_controller
+elif state in docking_states:
+    output = dock_velocity  # From docking FSM
+if estopped:
+    output = zero           # Safety override
+\end{lstlisting}
+
+This pattern eliminates the possibility of conflicting velocity commands---a common source of instability in multi-controller architectures---by ensuring deterministic velocity source selection based on the current mission state.
+
+\subsection{Transform (TF) Tree}
+
+The coordinate frame hierarchy follows standard ROS2 conventions:
+
+\begin{verbatim}
+odom (published by diff_drive plugin at 50Hz)
+  └── base_footprint
+        └── base_link
+              ├── left_wheel (continuous joint)
+              ├── right_wheel (continuous joint)
+              ├── caster_wheel (fixed)
+              ├── imu_link (fixed)
+              ├── sensor_tower (fixed)
+              ├── rfid_antenna (fixed)
+              ├── safety_scanner_front (fixed)
+              └── safety_scanner_rear (fixed)
+\end{verbatim}
+
+The key design decision is that the odom frame serves as the world frame. Since the robot spawns at the world origin with known heading, and the diff\_drive plugin initialises odometry at the spawn pose, the odom frame perfectly aligns with the world frame. This eliminates the need for a separate localisation system---acceptable because the warehouse layout is fixed and navigation is tape-based with RFID confirmation.
+
+\section{Robot Description and URDF/Xacro Modelling}
+
+The robot physical model is defined using URDF (Unified Robot Description Format) with Xacro macros for parametric configuration. The model file \texttt{atlas\_agv.urdf.xacro} encodes the complete mechanical specification.
+
+
+\begin{table}[H]
+\caption{Robot Physical Parameters from URDF}
+\centering
+\begin{tabular}{l l l}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Physical Meaning} \\
+\midrule
+Body (BX $\times$ BY $\times$ BZ) & 0.30 $\times$ 0.25 $\times$ 0.10 m & Chassis footprint \\
+Mass (BM) & 2.5 kg & Total robot mass \\
+Wheel Radius (WR) & 0.05 m (50 mm) & Drive wheel size \\
+Wheel Track (WS) & 0.30 m & Distance between wheels \\
+Wheel Width (WT) & 0.04 m & Tyre width \\
+Caster Radius (CR) & 0.025 m & Passive support wheel \\
+Drive Type & Differential drive & Two powered wheels + caster \\
+\bottomrule
+\end{tabular}
+\label{tab:physical_params}
+\end{table}
+
+\section{Mechanical Engineering Analysis}
+
+\subsection{Differential Drive Configuration}
+
+The Atlas AGV employs a differential-drive configuration with two independently driven wheels on a common axis and one passive caster wheel for static stability. The coordinate frame convention follows the ROS standard: x-axis forward (direction of travel), y-axis left, z-axis up, with the origin at the centre point between the drive wheels (base\_footprint).
+
+\subsection{Forward Kinematics}
+
+Given left wheel velocity $v_L$ and right wheel velocity $v_R$, the linear velocity of the robot centre is:
+
+\begin{equation}
+v = \frac{v_R + v_L}{2}
+\label{eq:forward_linear}
+\end{equation}
+
+The angular velocity about the robot centre is:
+
+\begin{equation}
+\omega = \frac{v_R - v_L}{L}
+\label{eq:forward_angular}
+\end{equation}
+
+where $L = 0.30$~m is the wheel track width. The pose update equations in continuous time are:
+
+\begin{equation}
+\dot{x} = v \cos\theta
+\label{eq:pose_x}
+\end{equation}
+
+\begin{equation}
+\dot{y} = v \sin\theta
+\label{eq:pose_y}
+\end{equation}
+
+\begin{equation}
+\dot{\theta} = \omega
+\label{eq:pose_theta}
+\end{equation}
+
+
+\subsection{Inverse Kinematics}
+
+Given desired robot velocity $(v, \omega)$, the individual wheel velocities are computed as:
+
+\begin{equation}
+v_L = v - \frac{\omega \cdot L}{2}
+\label{eq:inverse_vl}
+\end{equation}
+
+\begin{equation}
+v_R = v + \frac{\omega \cdot L}{2}
+\label{eq:inverse_vr}
+\end{equation}
+
+Converting to wheel angular velocities:
+
+\begin{equation}
+\omega_L = \frac{v_L}{r} = \frac{v - \omega L/2}{r}
+\label{eq:inverse_wl}
+\end{equation}
+
+\begin{equation}
+\omega_R = \frac{v_R}{r} = \frac{v + \omega L/2}{r}
+\label{eq:inverse_wr}
+\end{equation}
+
+\subsection{Instantaneous Centre of Rotation}
+
+The ICR distance from the robot centre is given by:
+
+\begin{equation}
+R = \frac{L}{2} \cdot \frac{v_R + v_L}{v_R - v_L}
+\label{eq:icr}
+\end{equation}
+
+Three special cases are of particular engineering significance:
+\begin{itemize}[label=--]
+\item $v_R = v_L$: $R \rightarrow \infty$ (straight-line motion)
+\item $v_R = -v_L$: $R = 0$ (spin in place---zero-radius turn)
+\item $v_L = 0$: $R = L/2$ (pivot about left wheel)
+\end{itemize}
+
+\subsection{Odometry Integration}
+
+Position is computed by dead reckoning at each timestep $\Delta t$ using encoder feedback. The incremental computations are:
+
+\begin{equation}
+\Delta s = \frac{\Delta s_R + \Delta s_L}{2}
+\label{eq:odom_ds}
+\end{equation}
+
+\begin{equation}
+\Delta\theta = \frac{\Delta s_R - \Delta s_L}{L}
+\label{eq:odom_dtheta}
+\end{equation}
+
+Using midpoint integration (second-order accuracy):
+
+\begin{equation}
+x_{k+1} = x_k + \Delta s \cdot \cos\left(\theta_k + \frac{\Delta\theta}{2}\right)
+\label{eq:odom_x}
+\end{equation}
+
+\begin{equation}
+y_{k+1} = y_k + \Delta s \cdot \sin\left(\theta_k + \frac{\Delta\theta}{2}\right)
+\label{eq:odom_y}
+\end{equation}
+
+\begin{equation}
+\theta_{k+1} = \theta_k + \Delta\theta
+\label{eq:odom_theta}
+\end{equation}
+
+
+\subsection{Inertia Tensor Calculation}
+
+For the rectangular chassis modelled as a uniform density box ($m = 2.5$~kg, dimensions $0.30 \times 0.25 \times 0.10$~m), the principal moments of inertia are:
+
+\begin{equation}
+I_{xx} = \frac{m(b^2 + c^2)}{12} = \frac{2.5(0.25^2 + 0.10^2)}{12} = 0.01510 \text{ kg}\cdot\text{m}^2
+\label{eq:ixx}
+\end{equation}
+
+\begin{equation}
+I_{yy} = \frac{m(a^2 + c^2)}{12} = \frac{2.5(0.30^2 + 0.10^2)}{12} = 0.02083 \text{ kg}\cdot\text{m}^2
+\label{eq:iyy}
+\end{equation}
+
+\begin{equation}
+I_{zz} = \frac{m(a^2 + b^2)}{12} = \frac{2.5(0.30^2 + 0.25^2)}{12} = 0.03177 \text{ kg}\cdot\text{m}^2
+\label{eq:izz}
+\end{equation}
+
+\subsection{Stability Analysis}
+
+The stability triangle is defined by three ground contact points:
+\begin{itemize}[label=--]
+\item Left wheel contact: $(0, +0.15)$
+\item Right wheel contact: $(0, -0.15)$
+\item Caster contact: $(0.12, 0)$
+\end{itemize}
+
+The centre of mass at $(0, 0, 0.10)$ is positioned directly above the drive axle, well within the stability triangle. This represents the optimal configuration for maximum traction (weight concentrated on driven wheels) and static stability.
+
+\section{Gazebo Simulation Environment}
+
+\subsection{Physics Configuration}
+
+The Gazebo Classic~11 simulation employs the following physics parameters:
+
+\begin{table}[H]
+\caption{Gazebo Physics Configuration Parameters}
+\centering
+\begin{tabular}{l l l}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Purpose} \\
+\midrule
+Physics Engine & ODE & Rigid body dynamics \\
+Step size & 0.001 s (1 ms) & Contact resolution \\
+Real-time factor & 1.0 & Wall-clock synchronisation \\
+Update rate & 1000 Hz & Physics steps per second \\
+Solver & Quick, 50 iterations & Constraint resolution \\
+\bottomrule
+\end{tabular}
+\label{tab:gazebo_physics}
+\end{table}
+
+
+\subsection{Warehouse Layout}
+
+The simulated warehouse world defines a structured environment comprising:
+\begin{itemize}[label=--]
+\item \textbf{Spine tape:} $x = 0$, $y = 0 \rightarrow 12$~m (5~cm wide, black)
+\item \textbf{5 aisle tapes:} $y = 2, 4, 6, 8, 10$~m from $x = 0 \rightarrow 5$~m (5~cm wide, black)
+\item \textbf{Home dock:} Position $(0, 0)$---70~cm green square with border markings
+\item \textbf{20 shelf racks:} Positioned at $x = 1, 2, 3, 4$~m on each aisle
+\item \textbf{Industrial features:} Walls, columns, trusses, lighting, and safety barriers
+\end{itemize}
+
+\subsection{Differential Drive Plugin Configuration}
+
+The Gazebo \texttt{libgazebo\_ros\_diff\_drive.so} plugin receives \texttt{cmd\_vel} Twist messages and applies wheel torques according to the configured parameters:
+
+\begin{itemize}[label=--]
+\item Maximum torque: 5.0~N$\cdot$m
+\item Maximum acceleration: 2.0~rad/s$^2$
+\item Update rate: 50~Hz
+\item Published outputs: odom, TF (odom $\rightarrow$ base\_footprint)
+\end{itemize}
+
+\section{Navigation Logic}
+
+\subsection{Line Following with PD Control}
+
+The line-following system represents the primary navigation modality for the Atlas AGV. An 8-channel virtual infrared reflectance sensor array, positioned 100~mm ahead of the robot centre (base\_footprint), detects the lateral displacement of the robot relative to the guide tape.
+
+\subsubsection{Sensor Array Geometry}
+
+The eight sensor elements are positioned at lateral offsets from the robot centreline:
+\begin{equation}
+\text{offsets} = [0.07, 0.05, 0.03, 0.01, -0.01, -0.03, -0.05, -0.07] \text{ m}
+\end{equation}
+
+Each sensor element computes its world position relative to the robot:
+\begin{equation}
+s^{(i)}_x = x + \cos(\theta) \cdot d_{fwd} - \sin(\theta) \cdot \text{offset}_i
+\end{equation}
+\begin{equation}
+s^{(i)}_y = y + \sin(\theta) \cdot d_{fwd} + \cos(\theta) \cdot \text{offset}_i
+\end{equation}
+
+where $d_{fwd} = 0.10$~m is the forward mounting distance.
+
+
+\subsubsection{Binary Thresholding}
+
+Each sensor output is binarised based on proximity to the guide tape:
+\begin{equation}
+s_i = \begin{cases} 1 & \text{if } d_i \leq 0.04 \text{ m} \\ 0 & \text{otherwise} \end{cases}
+\end{equation}
+
+where $d_i$ is the perpendicular distance from the $i$-th sensor to the nearest tape edge.
+
+\subsubsection{Error Computation}
+
+The weighted average of sensor activations provides a normalised lateral displacement error:
+\begin{equation}
+e(t) = \frac{\sum_{i=1}^{8} w_i \cdot s_i}{\sum_{i=1}^{8} s_i}
+\label{eq:error}
+\end{equation}
+
+where $w_i = [1.0, 0.71, 0.43, 0.14, -0.14, -0.43, -0.71, -1.0]$ are the position weights corresponding to the sensor offsets, and $s_i \in \{0, 1\}$ are the binary sensor readings.
+
+\subsubsection{PD Control Law}
+
+The controller output is computed using the Proportional-Derivative law:
+\begin{equation}
+u(t) = K_p \cdot e(t) + K_d \cdot \frac{de(t)}{dt}
+\label{eq:pd_continuous}
+\end{equation}
+
+Discretised at 50~Hz ($f_s = 50$~Hz):
+\begin{equation}
+u_k = K_p \cdot e_k + K_d \cdot (e_k - e_{k-1}) \cdot f_s
+\label{eq:pd_discrete}
+\end{equation}
+
+with $K_p = 0.6$ and $K_d = 0.2$. The output $u$ becomes the \texttt{angular.z} component of the published Twist message, while \texttt{linear.x} is maintained at the constant operational speed of 0.4~m/s.
+
+\subsubsection{Stability Analysis of PD Controller}
+
+The closed-loop characteristic equation for the linearised system is:
+\begin{equation}
+s^2 + 6s + 3 = 0
+\end{equation}
+
+The roots are $s = -0.55$ and $s = -5.45$---both real and negative, confirming stable, overdamped behaviour. The natural frequency is $\omega_n = \sqrt{3} = 1.73$~rad/s, and the settling time (2\% criterion) is approximately $t_s \approx 4/0.55 = 7.3$ samples $= 0.15$~s.
+
+\subsubsection{Justification for $K_I = 0$}
+
+The integral term is deliberately set to zero for three engineering reasons: first, the setpoint changes rapidly at curves and junctions, causing integral windup; second, no steady-state error exists because the sensor provides direct position measurement; and third, integral action causes overshoot after junctions that destabilises the tracking behaviour.
+
+
+\subsection{Junction Detection}
+
+Junction detection triggers when the following conditions are simultaneously satisfied:
+\begin{enumerate}[label=\arabic*.]
+\item Five or more sensors are simultaneously active: $\sum s_i \geq 5$.
+\item The condition persists for 3 consecutive frames (60~ms) to reject noise.
+\item At least 2.0 seconds have elapsed since the last junction detection (debouncing).
+\end{enumerate}
+
+Junction events are published on the \texttt{/atlas/junction} topic and are used by the mission state machine to count aisle intersections during navigation.
+
+\section{Motion Control}
+
+\subsection{Turn Controller---Bang-Bang with IMU Feedback}
+
+The turn controller implements a constant-velocity (bang-bang) approach for junction turns, using IMU heading feedback for termination:
+\begin{equation}
+\omega_{cmd} = \text{sign}(\Delta\theta) \times 0.4 \text{ rad/s}
+\label{eq:turn_cmd}
+\end{equation}
+
+The stop condition is:
+\begin{equation}
+|\theta_{target} - \theta_{current}| < 3^\circ
+\end{equation}
+
+\subsubsection{Turn Duration Calculation}
+\begin{equation}
+t_{turn} = \frac{|\Delta\theta|}{\omega}
+\end{equation}
+
+For standard manoeuvres:
+\begin{itemize}[label=--]
+\item 90$^\circ$ turn: $\frac{\pi/2}{0.4} = 3.93$~s
+\item 180$^\circ$ turn: $\frac{\pi}{0.4} = 7.85$~s
+\end{itemize}
+
+\subsubsection{IMU Quaternion to Yaw Extraction}
+
+The heading angle is extracted from the IMU quaternion output using:
+\begin{equation}
+\psi = \text{atan2}(2(q_w q_z + q_x q_y), 1 - 2(q_y^2 + q_z^2))
+\label{eq:quat_to_yaw}
+\end{equation}
+
+This is the standard ZYX Euler angle extraction, valid for planar operation where pitch and roll are approximately zero.
+
+
+\section{Sensor Architecture}
+
+\subsection{Virtual Line Sensor (8-Channel IR Array)}
+
+The simulation implements a virtual reflectance sensor array operating at 50~Hz with the following characteristics: 8~channels with offsets spanning $\pm$70~mm from the robot centreline, a line detection width of 80~mm (half-width 40~mm), and a forward mounting distance of 100~mm from the base\_footprint frame.
+
+\subsection{IMU Sensor}
+
+\begin{table}[H]
+\caption{IMU Sensor: Simulation vs.\ Physical Comparison}
+\centering
+\begin{tabular}{l l l}
+\toprule
+\textbf{Feature} & \textbf{Simulation (Gazebo)} & \textbf{Physical (BNO055)} \\
+\midrule
+Update rate & 100 Hz & 100 Hz \\
+Output format & Quaternion & Quaternion \\
+Interface & ROS plugin & I2C \\
+Noise level & Near-zero & 0.5$^\circ$ \\
+Drift & None & 1--10$^\circ$/hour \\
+Cost & Free (simulation) & \$25--35 \\
+\bottomrule
+\end{tabular}
+\label{tab:imu_comparison}
+\end{table}
+
+\subsection{RFID Detection System}
+
+The RFID system comprises 21 passive tags: 1 home tag at position $(0, 0)$ and 20 shelf tags at positions $(x_s, y_a)$ where $x_s \in \{1, 2, 3, 4\}$ and $y_a \in \{2, 4, 6, 8, 10\}$.
+
+\subsubsection{Detection Model with Hysteresis}
+
+The detection and rearm conditions incorporate a hysteresis gap to prevent oscillation:
+\begin{equation}
+\text{detect: } \sqrt{(x - x_{tag})^2 + (y - y_{tag})^2} \leq 0.5 \text{ m AND armed}
+\end{equation}
+\begin{equation}
+\text{rearm: } \sqrt{(x - x_{tag})^2 + (y - y_{tag})^2} > 0.8 \text{ m}
+\end{equation}
+
+The 0.3~m hysteresis gap between detection threshold (0.5~m) and rearm threshold (0.8~m) prevents rapid oscillation at the detection boundary, which would cause spurious tag events during normal navigation.
+
+\section{Control Algorithms}
+
+\subsection{PID Controller Parameters}
+
+\begin{table}[H]
+\caption{Controller Parameters}
+\centering
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Controller} & \textbf{$K_p$} & \textbf{$K_d$} & \textbf{Application} \\
+\midrule
+Line Follower & 0.6 & 0.2 & Lateral tracking \\
+Turn Controller & --- & --- & Bang-bang (constant $\omega$) \\
+\bottomrule
+\end{tabular}
+\label{tab:pid_params}
+\end{table}
+
+
+\section{State Machine Design}
+
+\subsection{Mission State Machine (12 States)}
+
+The mission lifecycle is orchestrated by a 12-state finite state machine:
+
+\begin{table}[H]
+\caption{Mission State Machine States}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{State} & \textbf{Purpose} & \textbf{Velocity Source} \\
+\midrule
+IDLE & Waiting for mission & Zero \\
+NAV\_SPINE & Following spine north & Line follower \\
+TURNING & 90$^\circ$ turn into aisle & Turn controller \\
+NAV\_AISLE & Following aisle east & Line follower \\
+AT\_SHELF & Arrived at target shelf & Zero \\
+PICKUP & Simulated pick (2 s) & Zero \\
+PIVOT & 180$^\circ$ turn & Turn controller \\
+RET\_AISLE & Following aisle west (return) & Line follower \\
+RET\_TURN & 90$^\circ$ turn onto spine & Turn controller \\
+RET\_SPINE & Following spine south (return) & Line follower \\
+DOCKED & Arrived at home station & Zero $\rightarrow$ Docking \\
+ERROR & Emergency stop active & Zero \\
+\bottomrule
+\end{tabularx}
+\label{tab:state_machine}
+\end{table}
+
+\subsection{State Transition Logic}
+
+The state machine transitions are triggered by specific events and conditions. The complete transition table is provided in Appendix~A. Key transitions include:
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{IDLE $\rightarrow$ NAV\_SPINE:} Mission queue not empty AND not emergency-stopped.
+\item \textbf{NAV\_SPINE $\rightarrow$ TURNING:} Junction count equals target aisle number.
+\item \textbf{NAV\_AISLE $\rightarrow$ AT\_SHELF:} RFID tag\_event matches target shelf identifier.
+\item \textbf{RET\_SPINE $\rightarrow$ DOCKED:} Home tag detected by RFID system.
+\item \textbf{ANY $\rightarrow$ ERROR:} Emergency stop signal received on \texttt{/atlas/estop}.
+\end{enumerate}
+
+\section{Experimental Workflow and Testing Methodology}
+
+\subsection{Development Methodology}
+
+The project follows a simulation-first development methodology comprising six phases:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Requirements Analysis:} Define warehouse layout, shelf positions, and mission types.
+\item \textbf{System Architecture:} Design ROS2 package structure and communication topology.
+\item \textbf{Component Development:} Implement each node independently with unit testing.
+\item \textbf{Integration Testing:} Combine nodes and verify inter-node communication.
+\item \textbf{System Validation:} Execute complete missions end-to-end in Gazebo.
+\item \textbf{Performance Analysis:} Measure timing, accuracy, and reliability metrics.
+\end{enumerate}
+
+
+\subsection{Simulation Setup}
+
+The simulation environment is launched using the ROS2 launch system:
+\begin{lstlisting}[language=bash, caption={System Launch Command}]
+ros2 launch atlas_bringup atlas_full.launch.py
+\end{lstlisting}
+
+This master launch file orchestrates the spawning of all six computational nodes, the Gazebo simulation environment with the warehouse world, the robot model, and all sensor plugins.
+
+\subsection{Validation Strategy}
+
+System validation employs a hierarchical testing approach:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Unit testing:} Individual node behaviour verification (sensor outputs, control responses).
+\item \textbf{Integration testing:} Inter-node communication verification (topic connectivity, message timing).
+\item \textbf{Functional testing:} Complete mission execution to all 20 shelf positions.
+\item \textbf{Stress testing:} Queued multi-mission execution to verify state machine robustness.
+\item \textbf{Safety testing:} Emergency stop response time measurement and recovery verification.
+\end{enumerate}
+
+\section{Simulation-to-Physical Conversion Methodology}
+
+\subsection{Hardware Component Mapping}
+
+The complete mapping from simulation components to physical hardware equivalents is documented below:
+
+\begin{table}[H]
+\caption{Complete Component Conversion Table}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Simulation} & \textbf{Physical Hardware} & \textbf{Cost} & \textbf{Integration} \\
+\midrule
+Gazebo diff\_drive & L298N + DC motors + encoders & \$50 & GPIO PWM \\
+URDF geometry & Aluminium frame (6061) & \$60 & Fabrication \\
+Virtual line sensor & QTR-8A + MCP3008 ADC & \$20 & SPI \\
+Virtual IMU & BNO055 (9-axis) & \$30 & I2C \\
+Virtual RFID & RDM6300 + 25 EM4100 tags & \$30 & UART \\
+ROS2 on x86 & ROS2 on Raspberry Pi 4 (ARM64) & \$70 & microSD \\
+Simulated power & 3S LiPo + BMS + Buck converter & \$50 & Wiring \\
+Gazebo ground & Real floor + black tape & \$20 & Installation \\
+GUI (PyQt5) & Same GUI on operator PC & \$0 & WiFi DDS \\
+\bottomrule
+\end{tabularx}
+\label{tab:conversion_table}
+\end{table}
+
+\subsection{Motor Specifications}
+
+The JGB37-520 DC geared motors (12V, 200~RPM, with Hall-effect encoder) are selected for physical deployment. At wheel radius 0.05~m, 200~RPM yields a maximum linear speed of 1.05~m/s, with normal operation at 0.4~m/s representing 38\% capacity---providing adequate margin for acceleration and load conditions.
+
+
+\begin{table}[H]
+\caption{Motor Specifications---JGB37-520}
+\centering
+\begin{tabular}{l l}
+\toprule
+\textbf{Specification} & \textbf{Value} \\
+\midrule
+Voltage & 12V DC \\
+No-load speed & 200 RPM \\
+Rated torque & 1.5 kg$\cdot$cm \\
+Stall torque & 8.0 kg$\cdot$cm \\
+Encoder & Hall-effect, 11 PPR $\times$ 30:1 = 330 CPR \\
+Shaft & 6 mm D-shaft \\
+Price & \$15--25 each \\
+\bottomrule
+\end{tabular}
+\label{tab:motor_specs}
+\end{table}
+
+\subsection{Power System Design}
+
+\begin{table}[H]
+\caption{Power Budget Analysis}
+\centering
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Component} & \textbf{Voltage} & \textbf{Current} & \textbf{Power} \\
+\midrule
+2$\times$ DC Motors (loaded) & 12V & 1.0A each & 24W \\
+Raspberry Pi 4 & 5V & 2.5A & 12.5W \\
+Sensors (all) & 3.3V & 0.2A & 0.66W \\
+Motor controller (logic) & 5V & 0.05A & 0.25W \\
+\midrule
+\textbf{Total} & & & \textbf{\textasciitilde 37W} \\
+\bottomrule
+\end{tabular}
+\label{tab:power_budget}
+\end{table}
+
+The selected 3S LiPo battery (11.1V, 5000~mAh) provides 55.5~Wh energy capacity, yielding approximately 1.5~hours continuous runtime at full operational load.
+
+\subsection{Budget Summary}
+
+Two deployment configurations are documented:
+\begin{itemize}[label=--]
+\item \textbf{Minimum Viable Build:} \$361---functional prototype with basic components.
+\item \textbf{Production Quality Build:} \$805---enhanced reliability with industrial-grade components.
+\end{itemize}
+
+\subsection{Software Portability}
+
+The architectural separation between hardware abstraction and control logic yields the following portability characteristics:
+
+\begin{table}[H]
+\caption{Files Requiring No Modification for Physical Deployment}
+\centering
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{File} & \textbf{Reason} \\
+\midrule
+line\_follower.py & Only reads/writes ROS topics \\
+turn\_controller.py & Only reads IMU, outputs Twist \\
+mission\_node.py & Pure state machine logic \\
+send\_mission.py & CLI publisher \\
+atlas\_control\_center.py & GUI on operator PC \\
+atlas\_interfaces/msg/* & Message definitions \\
+\bottomrule
+\end{tabularx}
+\label{tab:unchanged_files}
+\end{table}
+
+
+\begin{table}[H]
+\caption{Files Requiring Replacement for Physical Deployment}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Simulation Component} & \textbf{Replacement} & \textbf{New File} \\
+\midrule
+libgazebo\_ros\_diff\_drive.so & Motor driver node & atlas\_hardware/motor\_driver.py \\
+line\_sensor.py (geometric) & SPI ADC reader & atlas\_hardware/line\_sensor\_hw.py \\
+tag\_detector.py (distance) & UART RFID reader & atlas\_hardware/rfid\_reader\_hw.py \\
+libgazebo\_ros\_imu\_sensor.so & I2C BNO055 driver & atlas\_hardware/imu\_hw.py \\
+atlas\_full.launch.py & No-Gazebo launch & atlas\_real.launch.py \\
+\bottomrule
+\end{tabularx}
+\label{tab:changed_files}
+\end{table}
+
+\subsection{Real-World Control Software}
+
+The hardware motor driver node replaces the Gazebo differential drive plugin:
+
+\begin{lstlisting}[language=Python, caption={Differential Drive Hardware Node (Core Logic)}]
+class DiffDriveHardware:
+    def __init__(self):
+        self.wheel_separation = 0.30   # meters
+        self.wheel_radius = 0.05       # meters
+        self.ticks_per_rev = 330       # encoder CPR
+
+    def cmd_vel_to_wheel_speeds(self, linear_x, angular_z):
+        v_left = linear_x - (angular_z * self.wheel_separation / 2)
+        v_right = linear_x + (angular_z * self.wheel_separation / 2)
+        rpm_left = (v_left / (2 * 3.14159 * self.wheel_radius)) * 60
+        rpm_right = (v_right / (2 * 3.14159 * self.wheel_radius)) * 60
+        return rpm_left, rpm_right
+\end{lstlisting}
+
+\subsection{PID Tuning Procedure for Physical Motors}
+
+The velocity PID controller for each physical motor requires tuning with starting values $K_p = 2.0$, $K_i = 1.0$, $K_d = 0.05$. The recommended tuning procedure is:
+\begin{enumerate}[label=\arabic*.]
+\item Place robot on blocks (wheels free-spinning).
+\item Command a known velocity setpoint.
+\item Measure encoder feedback response.
+\item Adjust gains until steady-state error $< 2\%$.
+\item Verify step response overshoot $< 10\%$.
+\end{enumerate}
+
+\section{GUI and Human-Machine Interface}
+
+\subsection{Dual-Threaded Architecture}
+
+The PyQt5 control centre employs a dual-threaded architecture:
+\begin{itemize}[label=--]
+\item \textbf{Main thread (Qt):} Event loop, widget rendering, user interaction processing.
+\item \textbf{Background thread (ROS2):} \texttt{rclpy.spin()}, subscription callbacks, message handling.
+\end{itemize}
+
+Communication between threads uses the \texttt{pyqtSignal} mechanism, ensuring thread-safe, non-blocking data transfer from ROS2 callbacks to the Qt rendering pipeline.
+
+
+\subsection{GUI Panels}
+
+\begin{table}[H]
+\caption{Control Centre GUI Panel Functions}
+\centering
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Panel} & \textbf{Purpose} & \textbf{Data Source} \\
+\midrule
+Mission Creation & Dispatch new missions & User $\rightarrow$ /atlas/mission\_cmd \\
+Mission Control & Pause/Resume/Cancel & User $\rightarrow$ /atlas/estop, /atlas/reset \\
+Emergency Controls & E-Stop, Reset AGV & Critical safety actions \\
+Robot Status & Live telemetry (11 fields) & /atlas/robot\_state, /atlas/odom \\
+Docking Status & Alignment indicators & State + position analysis \\
+Mission Queue & Pending missions table & Internal tracking \\
+Event Log & Timestamped messages & /atlas/log \\
+\bottomrule
+\end{tabularx}
+\label{tab:gui_panels}
+\end{table}
+
+\section{Chapter Summary}
+
+This chapter has presented the comprehensive technical implementation of the Atlas Warehouse AGV system. The modelling section documented the differential drive kinematics with full mathematical derivation, including forward kinematics, inverse kinematics, instantaneous centre of rotation, and odometry integration. The solution methodology detailed the ROS2 software architecture with 6 packages, 6 nodes, 17 topics, and a 12-state finite state machine. The control algorithm section derived the PD controller for line following with stability analysis demonstrating overdamped convergent behaviour. The experimental procedure established the simulation-first development methodology with hierarchical validation strategy. Finally, the simulation-to-physical conversion section provided the complete engineering blueprint for hardware deployment, including component selection, wiring architecture, power system design, and budget estimates.
+
+
+% ============================================================================
+% CHAPTER 4: RESULTS, DISCUSSION AND CONCLUSIONS
+% ============================================================================
+\chapter{Results, Discussion and Conclusions}
+
+\section{Introduction}
+
+This chapter presents the experimental results obtained from the Atlas Warehouse AGV system, provides engineering discussion of the observed performance characteristics, analyses the limitations encountered, and draws conclusions regarding the project's success in meeting its stated objectives. The results are organised by functional area and evaluated against the requirements established in Chapter~2.
+
+\section{Experimental Observations and Performance Evaluation}
+
+\subsection{System Performance Metrics}
+
+Comprehensive testing of the Atlas AGV system yielded the following performance measurements:
+
+\begin{table}[H]
+\caption{System Performance Metrics}
+\centering
+\begin{tabularx}{\textwidth}{l l l l}
+\toprule
+\textbf{Metric} & \textbf{Measured Value} & \textbf{Requirement} & \textbf{Status} \\
+\midrule
+Line following speed & 0.4 m/s & 0.3 m/s & PASS \\
+Line tracking accuracy & $<$ 5 mm & $<$ 10 mm & PASS \\
+Turn accuracy & $\pm$3$^\circ$ & $\pm$5$^\circ$ & PASS \\
+RFID detection rate & 100\% & 95\% & PASS \\
+Mission completion rate & 100\% & 98\% & PASS \\
+Docking alignment & $\pm$3 cm, $\pm$3$^\circ$ & $\pm$5 cm, $\pm$5$^\circ$ & PASS \\
+E-Stop response time & $<$ 20 ms & $<$ 100 ms & PASS \\
+Mission cycle time (S05) & \textasciitilde 45 s & $<$ 60 s & PASS \\
+GUI update rate & 10 Hz & 5 Hz & PASS \\
+\bottomrule
+\end{tabularx}
+\label{tab:performance}
+\end{table}
+
+All measured performance metrics exceed the stated requirements, demonstrating robust system design with adequate safety margins.
+
+
+\subsection{Mission Timing Analysis}
+
+A detailed timing breakdown for a representative mission to shelf S05 (aisle~2, rack~1) is presented:
+
+\begin{table}[H]
+\caption{Mission Timing Analysis---Shelf S05}
+\centering
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Phase} & \textbf{Distance/Angle} & \textbf{Speed} & \textbf{Time} \\
+\midrule
+NAV\_SPINE & 4.0 m & 0.4 m/s & 10.0 s \\
+TURNING & $\pi/2$ rad & 0.4 rad/s & 3.9 s \\
+NAV\_AISLE & 1.0 m & 0.4 m/s & 2.5 s \\
+AT\_SHELF & --- & --- & 0.5 s \\
+PICKUP & --- & --- & 2.0 s \\
+PIVOT & $\pi$ rad & 0.4 rad/s & 7.9 s \\
+RET\_AISLE & 1.0 m & 0.4 m/s & 2.5 s \\
+RET\_TURN & $\pi/2$ rad & 0.4 rad/s & 3.9 s \\
+RET\_SPINE & 4.0 m & 0.4 m/s & 10.0 s \\
+DOCKED & --- & --- & 1.0 s \\
+\midrule
+\textbf{Total} & & & \textbf{\textasciitilde 44.2 s} \\
+\bottomrule
+\end{tabular}
+\label{tab:timing_analysis}
+\end{table}
+
+\subsection{Throughput Estimation}
+
+Based on the measured mission timing:
+\begin{itemize}[label=--]
+\item Single robot throughput: approximately 80 picks/hour.
+\item Projected 5-robot fleet: approximately 300 picks/hour (at 75\% efficiency accounting for path conflicts).
+\end{itemize}
+
+\section{System Behaviour Analysis}
+
+\subsection{Line Following Performance}
+
+The PD controller with $K_p = 0.6$ and $K_d = 0.2$ demonstrates stable, overdamped tracking behaviour with sub-5~mm lateral deviation during straight-line segments. The settling time of 0.15~s ensures rapid recovery after disturbances at junctions. The absence of integral action ($K_I = 0$) eliminates windup-related overshoot after junction traversal, maintaining consistent tracking quality throughout the mission lifecycle.
+
+\subsection{Turn Execution}
+
+The bang-bang turn controller achieves $\pm$3$^\circ$ precision at 0.4~rad/s angular velocity, exceeding the $\pm$5$^\circ$ requirement. The IMU-based heading feedback provides reliable termination detection despite the simplified control approach. The 3$^\circ$ tolerance threshold balances turn precision against the need to re-acquire the line sensor signal after turn completion.
+
+\subsection{RFID Detection}
+
+The hysteresis-based detection model (0.5~m detect threshold, 0.8~m rearm threshold) achieves 100\% detection rate across all 21 tag positions. The 0.3~m hysteresis gap successfully eliminates spurious detections at boundary conditions, and the rearm mechanism prevents repeated triggering when the robot traverses slowly past a tag location.
+
+
+\subsection{State Machine Robustness}
+
+The 12-state finite state machine demonstrates complete mission execution without deadlocks or state transition errors. The velocity arbiter pattern ensures deterministic behaviour---at any moment, exactly one velocity source drives the motors, with emergency stop providing an absolute override regardless of the current state. Multi-mission queue execution (up to 5 sequential missions) confirms state machine reset correctness between mission cycles.
+
+\section{Error Analysis}
+
+The primary sources of error in the system are:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Odometry drift:} Cumulative position error from dead reckoning, mitigated by RFID position confirmation at shelf locations.
+\item \textbf{Junction counting:} Dependent on consistent tape quality and sensor calibration; no mechanism exists to recover from a missed junction.
+\item \textbf{Turn precision:} Limited to $\pm$3$^\circ$ by the bang-bang control approach; more sophisticated controllers (e.g., deceleration profile) could improve precision at the cost of increased complexity.
+\item \textbf{Simulation idealisation:} Zero sensor noise, perfect friction, and ideal physics represent optimistic conditions compared to physical deployment.
+\end{enumerate}
+
+\section{Limitations Encountered}
+
+\subsection{Current System Limitations}
+
+\begin{enumerate}[label=\arabic*.]
+\item Single robot operation---no fleet coordination or traffic management capability.
+\item No obstacle detection---the system relies entirely on the clear-path assumption.
+\item Simulated sensors operate without realistic noise models.
+\item Payload handling is represented by a boolean flag without physical dynamics.
+\item The world environment is fixed---dynamic layout changes are not supported.
+\item Odometry drift accumulates between RFID reset events.
+\end{enumerate}
+
+\subsection{Design Trade-offs}
+
+\begin{table}[H]
+\caption{Engineering Design Trade-offs}
+\centering
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Decision} & \textbf{Benefit} & \textbf{Cost} \\
+\midrule
+Line following (not SLAM) & Simple, deterministic behaviour & Fixed paths only \\
+Junction counting & No map storage needed & Cannot skip junctions \\
+Bang-bang turns & Simple, reliable & Slightly imprecise \\
+Single velocity arbiter & Safety guaranteed & Complex state machine \\
+$K_I = 0$ in line follower & No integral windup & Slight error on curves \\
+GUI as separate process & Crash-safe isolation & WiFi dependency \\
+\bottomrule
+\end{tabularx}
+\label{tab:tradeoffs}
+\end{table}
+
+
+\section{Engineering Discussion}
+
+\subsection{Architectural Validation}
+
+The layered architecture with clear separation of concerns has been validated through the simulation-to-physical conversion analysis. The finding that 70\% of the codebase requires zero modification for physical deployment confirms the effectiveness of the hardware abstraction approach. The velocity arbiter pattern, while adding state machine complexity, provides inherent safety that would be required for any production deployment.
+
+\subsection{Industry Relevance}
+
+Comparison with commercial AGV systems (Table~\ref{tab:commercial_comparison}) demonstrates that the Atlas system implements production-quality control architecture at approximately 1.5\% of the cost of comparable commercial systems. While the payload and fleet capabilities are not comparable to systems such as Amazon Robotics or MiR~250, the fundamental control and navigation architecture is equivalent to second-generation industrial AGVs that continue to dominate installed bases globally.
+
+\subsection{Lessons Learned}
+
+Key engineering lessons from this project include:
+\begin{enumerate}[label=\arabic*.]
+\item Simulation-first development significantly reduces debugging time and enables rapid iteration on control algorithms before hardware commitment.
+\item The velocity arbiter pattern should be adopted as a mandatory architecture for any multi-controller mobile robot system.
+\item Junction-counting navigation, while simple, provides adequate localisation in structured environments when augmented with RFID confirmation.
+\item PD control with $K_I = 0$ is optimal for line-following where direct position measurement eliminates steady-state error.
+\item Dual-threaded architecture (Qt + ROS2) requires careful signal-slot design to prevent thread safety violations.
+\end{enumerate}
+
+\section{Future Improvements}
+
+Based on the current system limitations and industry trends, the following improvements are recommended for future development:
+\begin{enumerate}[label=\arabic*.]
+\item Multi-robot fleet coordination with traffic rules and collision avoidance.
+\item LiDAR integration for obstacle detection and safety zone monitoring.
+\item Computer vision-based shelf verification using cameras.
+\item Machine learning-based adaptive PID tuning for varying surface conditions.
+\item Digital twin synchronisation between simulation and physical platforms.
+\item Cloud-based dashboard for web-based fleet monitoring.
+\item Real battery management with charge monitoring and automatic docking.
+\item Payload weight verification using load cell sensors.
+\end{enumerate}
+
+
+\section{Conclusions}
+
+\subsection{Achievements}
+
+The Atlas Warehouse AGV project has successfully demonstrated:
+\begin{enumerate}[label=\arabic*.]
+\item Complete autonomous mission execution with zero human intervention from dispatch through docking.
+\item Robust line-following navigation with sub-5~mm tracking accuracy at 0.4~m/s operational speed.
+\item Reliable junction-based wayfinding with RFID confirmation achieving 100\% detection rate.
+\item Professional 12-state mission FSM with docking recovery and multi-mission queue support.
+\item Industrial-quality safety architecture including emergency stop, velocity arbitration, and docking alignment.
+\item Modern ROS2 architecture with proper package separation and 17-topic communication topology.
+\item Professional PyQt5 control centre with real-time telemetry at 10~Hz update rate.
+\item Realistic Gazebo simulation suitable for both system validation and portfolio demonstration.
+\item Complete engineering blueprint for simulation-to-physical conversion with validated component selection.
+\end{enumerate}
+
+\subsection{Engineering Contributions}
+
+\begin{table}[H]
+\caption{Key Engineering Contributions}
+\centering
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Contribution} & \textbf{Engineering Value} \\
+\midrule
+Velocity arbiter pattern & Safe multi-source velocity management for mobile robots \\
+Junction counting navigation & Infrastructure-based localisation without mapping \\
+Docking state machine with recovery & Real-world alignment solution for home station \\
+Dual-threaded ROS2-Qt integration & Common integration challenge solved with signal-slot pattern \\
+Simulation-to-physical mapping & Complete hardware deployment blueprint with budget estimates \\
+\bottomrule
+\end{tabularx}
+\label{tab:contributions}
+\end{table}
+
+\subsection{Final Assessment}
+
+The Atlas Warehouse AGV project successfully bridges academic mobile robotics education and industrial AGV system engineering. By implementing a complete warehouse automation system using open-source software, proven navigation methods, and careful state machine design, the project demonstrates that rigorous engineering principles applied to established methodologies can produce systems of genuine industrial relevance. The system is production-ready in its control logic and requires only hardware interface node replacement for physical deployment---a conversion estimated at 30\% of the codebase with documented component selection, wiring architecture, and calibration procedures.
+
+\section{Chapter Summary}
+
+This chapter has presented comprehensive results demonstrating full compliance with all stated requirements, with measured performance exceeding specifications across all metrics. The engineering discussion has validated the architectural decisions and identified both the strengths and limitations of the current implementation. The conclusions confirm the successful achievement of all project objectives, while the future scope section identifies clear pathways for continued development toward a production-ready multi-robot fleet system.
+
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\clearpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{References}
+
+\bibitem{ref1}
+Siegwart, R., Nourbakhsh, I.R., Scaramuzza, D. (2011). \textit{Introduction to Autonomous Mobile Robots}, 2nd Edition. MIT Press.
+
+\bibitem{ref2}
+Dudek, G., Jenkin, M. (2010). \textit{Computational Principles of Mobile Robotics}, 2nd Edition. Cambridge University Press.
+
+\bibitem{ref3}
+Corke, P. (2017). \textit{Robotics, Vision and Control}, 2nd Edition. Springer.
+
+\bibitem{ref4}
+Siciliano, B., Khatib, O. (2016). \textit{Springer Handbook of Robotics}, 2nd Edition. Springer.
+
+\bibitem{ref5}
+Open Robotics. (2023). ROS2 Humble Hawksbill Documentation. \url{https://docs.ros.org/en/humble/}
+
+\bibitem{ref6}
+Open Source Robotics Foundation. (2023). Gazebo Classic 11 Documentation. \url{https://classic.gazebosim.org/}
+
+\bibitem{ref7}
+Quigley, M., Gerkey, B., Smart, W.D. (2015). \textit{Programming Robots with ROS}. O'Reilly Media.
+
+\bibitem{ref8}
+Pololu Corporation. (2023). QTR-8A/8RC Reflectance Sensor Array User's Guide.
+
+\bibitem{ref9}
+Bosch Sensortec. (2023). BNO055 Intelligent 9-axis Absolute Orientation Sensor Datasheet.
+
+\bibitem{ref10}
+ISO 3691-4:2020. Industrial trucks --- Safety requirements and verification --- Part 4: Driverless industrial trucks and their systems.
+
+\bibitem{ref11}
+Finkenzeller, K. (2010). \textit{RFID Handbook: Fundamentals and Applications in Contactless Smart Cards, Radio Frequency Identification and Near-Field Communication}, 3rd Edition. Wiley.
+
+\bibitem{ref12}
+IEC 61496:2020. Safety of machinery --- Electro-sensitive protective equipment.
+
+\bibitem{ref13}
+Ollero, A. (2005). \textit{Intelligent Mobile Robot Navigation}. Springer.
+
+\bibitem{ref14}
+Thrun, S., Burgard, W., Fox, D. (2005). \textit{Probabilistic Robotics}. MIT Press.
+
+\bibitem{ref15}
+Ogata, K. (2010). \textit{Modern Control Engineering}, 5th Edition. Prentice Hall.
+
+\bibitem{ref16}
+Franklin, G.F., Powell, J.D., Emami-Naeini, A. (2015). \textit{Feedback Control of Dynamic Systems}, 7th Edition. Pearson.
+
+\bibitem{ref17}
+Object Management Group. (2015). Data Distribution Service (DDS) Specification v1.4.
+
+\bibitem{ref18}
+Wurman, P.R., D'Andrea, R., Mountz, M. (2008). ``Coordinating Hundreds of Cooperative, Autonomous Vehicles in Warehouses,'' \textit{AI Magazine}, 29(1), pp.\ 9--20.
+
+\bibitem{ref19}
+De Ryck, M., Versteyhe, M., Debrouwere, F. (2020). ``Automated guided vehicle systems, state-of-the-art control algorithms and techniques,'' \textit{Journal of Manufacturing Systems}, 54, pp.\ 152--173.
+
+\bibitem{ref20}
+Azadeh, K., De Koster, R., Roy, D. (2019). ``Robotized and Automated Warehouse Systems: Review and Recent Developments,'' \textit{Transportation Science}, 53(4), pp.\ 917--945.
+
+\end{thebibliography}
+
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\clearpage
+\appendix
+\chapter{Complete State Machine Transition Table}
+
+\begin{longtable}{p{2.5cm} p{5cm} p{2.5cm} p{3.5cm}}
+\caption{Complete FSM Transition Table} \label{tab:fsm_transitions} \\
+\toprule
+\textbf{Current State} & \textbf{Event/Condition} & \textbf{Next State} & \textbf{Action} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Current State} & \textbf{Event/Condition} & \textbf{Next State} & \textbf{Action} \\
+\midrule
+\endhead
+IDLE & Queue not empty AND not estopped & NAV\_SPINE & Pop mission, reset junction count \\
+NAV\_SPINE & Junction count == target aisle & TURNING & Publish turn\_cmd ($-\pi/2$) \\
+TURNING & turn\_done received & NAV\_AISLE & --- \\
+NAV\_AISLE & tag\_event matches target shelf & AT\_SHELF & --- \\
+AT\_SHELF & 0.5 s elapsed & PICKUP & --- \\
+PICKUP & 2.0 s elapsed & PIVOT & Publish turn\_cmd ($\pi$) \\
+PIVOT & turn\_done received & RET\_AISLE & --- \\
+RET\_AISLE & Junction detected & RET\_TURN & Publish turn\_cmd ($+\pi/2$) \\
+RET\_TURN & turn\_done received & RET\_SPINE & --- \\
+RET\_SPINE & Home tag detected & DOCKED & --- \\
+DOCKED & 0.5 s elapsed & DOCKING & Enter docking FSM \\
+DOCKING & Position verified & ALIGNMENT & --- \\
+ALIGNMENT & Heading + lateral OK & READY & --- \\
+READY & 0.5 s elapsed & IDLE & Log ``SYSTEM READY'' \\
+ANY & /atlas/estop & ERROR & Set estopped=True \\
+ERROR & /atlas/reset & IDLE & Clear state \\
+ANY & /atlas/reset\_to\_dock & RESETTING & Gazebo teleport \\
+RESETTING & Callback received & DOCKING & Verify alignment \\
+\bottomrule
+\end{longtable}
+
+
+\chapter{GPIO Pin Mapping and Wiring Architecture}
+
+\section{Complete GPIO Pin Mapping (Raspberry Pi 4)}
+
+\begin{table}[H]
+\caption{Complete GPIO Pin Assignment}
+\centering
+\begin{tabular}{l l l l}
+\toprule
+\textbf{GPIO} & \textbf{Function} & \textbf{Direction} & \textbf{Notes} \\
+\midrule
+2 & I2C SDA (IMU) & Bidirectional & 3.3V \\
+3 & I2C SCL (IMU) & Output & 3.3V \\
+5 & Encoder L-A & Input & Interrupt \\
+6 & Encoder L-B & Input & Interrupt \\
+8 & SPI CE0 (ADC) & Output & Active low \\
+9 & SPI MISO & Input & --- \\
+10 & SPI MOSI & Output & --- \\
+11 & SPI CLK & Output & 1.35 MHz \\
+12 & PWM0 (Left motor) & Output & 10 kHz \\
+13 & PWM1 (Right motor) & Output & 10 kHz \\
+14 & UART TX (RFID) & Output & 9600 baud \\
+15 & UART RX (RFID) & Input & 9600 baud \\
+17 & Motor L-IN1 & Output & Direction \\
+22 & Motor R-IN3 & Output & Direction \\
+23 & Motor R-IN4 & Output & Direction \\
+24 & Encoder R-A & Input & Interrupt \\
+25 & Encoder R-B & Input & Interrupt \\
+27 & Motor L-IN2 & Output & Direction \\
+\bottomrule
+\end{tabular}
+\label{tab:gpio_mapping}
+\end{table}
+
+\section{Motor Controller Wiring}
+
+The wiring architecture connects the Raspberry Pi~4 GPIO to the L298N dual H-bridge motor controller:
+
+\begin{verbatim}
+Battery 12V --> L298N VIN
+                  |-- Motor Left (OUT1, OUT2)
+                  |-- Motor Right (OUT3, OUT4)
+
+Raspberry Pi GPIO:
+  GPIO 12 (PWM0) --> L298N ENA (left speed)
+  GPIO 13 (PWM1) --> L298N ENB (right speed)
+  GPIO 17 --> IN1 (left direction A)
+  GPIO 27 --> IN2 (left direction B)
+  GPIO 22 --> IN3 (right direction A)
+  GPIO 23 --> IN4 (right direction B)
+
+Encoders:
+  Left Encoder A  --> GPIO 5
+  Left Encoder B  --> GPIO 6
+  Right Encoder A --> GPIO 24
+  Right Encoder B --> GPIO 25
+\end{verbatim}
+
+\section{Line Sensor Wiring (QTR-8A via MCP3008 ADC)}
+
+\begin{verbatim}
+QTR-8A --> MCP3008 ADC (SPI) --> Raspberry Pi
+  VCC --> 3.3V
+  GND --> GND
+  Sensor 1-8 --> MCP3008 CH0-CH7
+  MCP3008 CLK  --> GPIO 11 (SPI_CLK)
+  MCP3008 MOSI --> GPIO 10 (SPI_MOSI)
+  MCP3008 MISO --> GPIO 9  (SPI_MISO)
+  MCP3008 CS   --> GPIO 8  (SPI_CE0)
+\end{verbatim}
+
+\section{IMU Wiring (BNO055)}
+
+\begin{verbatim}
+BNO055 --> Raspberry Pi I2C
+  VIN --> 3.3V
+  GND --> GND
+  SDA --> GPIO 2 (I2C1_SDA)
+  SCL --> GPIO 3 (I2C1_SCL)
+\end{verbatim}
+
+
+\chapter{Software Installation and Launch Commands}
+
+\section{Prerequisites}
+
+\begin{lstlisting}[language=bash, caption={System Prerequisites}]
+# Ubuntu 22.04 with ROS2 Humble
+sudo apt install ros-humble-desktop
+sudo apt install ros-humble-gazebo-ros-pkgs
+sudo apt install python3-pyqt5
+\end{lstlisting}
+
+\section{Build Procedure}
+
+\begin{lstlisting}[language=bash, caption={Workspace Build Commands}]
+cd ~/atlas_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+\end{lstlisting}
+
+\section{Launch Commands}
+
+\begin{lstlisting}[language=bash, caption={System Launch}]
+# Launch complete simulation
+ros2 launch atlas_bringup atlas_full.launch.py
+
+# Send mission via CLI
+ros2 run atlas_mission_manager send_mission S05
+
+# Run GUI standalone
+ros2 run atlas_mission_manager atlas_gui
+\end{lstlisting}
+
+\section{Physical Robot Launch File}
+
+\begin{lstlisting}[language=Python, caption={atlas\_real.launch.py --- Physical Robot (No Gazebo)}]
+"""atlas_real.launch.py - Physical robot (no Gazebo)."""
+from launch import LaunchDescription
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    return LaunchDescription([
+        Node(package='atlas_hardware', executable='motor_driver',
+             name='atlas_motor_driver', output='screen'),
+        Node(package='atlas_hardware', executable='line_sensor_hw',
+             name='atlas_line_sensor', output='screen'),
+        Node(package='atlas_hardware', executable='imu_hw',
+             name='atlas_imu', output='screen'),
+        Node(package='atlas_hardware', executable='rfid_reader_hw',
+             name='atlas_rfid', output='screen'),
+        Node(package='atlas_navigation', executable='line_follower',
+             name='atlas_line_follower', output='screen'),
+        Node(package='atlas_navigation', executable='turn_controller',
+             name='atlas_turn_ctrl', output='screen'),
+        Node(package='atlas_mission_manager', executable='mission_node',
+             name='atlas_mission_mgr', output='screen'),
+    ])
+\end{lstlisting}
+
+\section{ROS2 Topic List}
+
+The complete set of active topics during system operation:
+\begin{lstlisting}[language=bash, caption={Active Topic List}]
+/atlas/odom              [nav_msgs/msg/Odometry]
+/atlas/imu               [sensor_msgs/msg/Imu]
+/atlas/cmd_vel           [geometry_msgs/msg/Twist]
+/atlas/nav_vel           [geometry_msgs/msg/Twist]
+/atlas/turn_vel          [geometry_msgs/msg/Twist]
+/atlas/turn_cmd          [std_msgs/msg/Float32]
+/atlas/turn_done         [std_msgs/msg/Empty]
+/atlas/line_sensors      [std_msgs/msg/Int8MultiArray]
+/atlas/line_raw          [std_msgs/msg/Float32MultiArray]
+/atlas/junction          [std_msgs/msg/Empty]
+/atlas/tag_event         [atlas_interfaces/msg/ShelfTag]
+/atlas/mission_cmd       [atlas_interfaces/msg/FleetMission]
+/atlas/robot_state       [atlas_interfaces/msg/RobotState]
+/atlas/log               [std_msgs/msg/String]
+/atlas/estop             [std_msgs/msg/Empty]
+/atlas/reset             [std_msgs/msg/Empty]
+/atlas/reset_to_dock     [std_msgs/msg/Empty]
+\end{lstlisting}
+
+\end{document}
